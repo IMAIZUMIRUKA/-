@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>就活ダッシュボード</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161920;
+    --surface2: #1e2230;
+    --border: #2a2f3f;
+    --accent: #4f8ef7;
+    --accent2: #7c5cfc;
+    --green: #3ecf8e;
+    --yellow: #f7c948;
+    --red: #f75f5f;
+    --text: #e8eaf0;
+    --text2: #8891aa;
+    --text3: #4a5068;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* ====== HEADER ====== */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+
+  .logo span { color: var(--text2); font-weight: 400; }
+
+  .header-actions { display: flex; gap: 8px; }
+
+  /* ====== TABS ====== */
+  .tabs {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* ====== MAIN ====== */
+  main { padding: 20px; max-width: 700px; margin: 0 auto; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ====== STATS ====== */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    font-family: 'Space Mono', monospace;
+    color: var(--text);
+  }
+
+  .stat-value.accent { color: var(--accent); }
+  .stat-value.green { color: var(--green); }
+  .stat-value.yellow { color: var(--yellow); }
+  .stat-value.red { color: var(--red); }
+
+  /* ====== SECTION HEADER ====== */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* ====== BUTTONS ====== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #3a7aee; transform: translateY(-1px); }
+
+  .btn-ghost {
+    background: var(--surface2);
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--accent); }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--red);
+    border: 1px solid transparent;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  .btn-danger:hover { border-color: var(--red); background: rgba(247,95,95,0.1); }
+
+  /* ====== COMPANY CARDS ====== */
+  .company-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .company-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    transition: border-color 0.2s;
+    animation: slideIn 0.25s ease;
+  }
+
+  .company-card:hover { border-color: var(--accent); }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .company-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .company-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .company-industry {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 2px;
+  }
+
+  .status-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+    white-space: nowrap;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .status-書類 { background: rgba(79,142,247,0.15); color: var(--accent); }
+  .status-ES { background: rgba(124,92,252,0.15); color: var(--accent2); }
+  .status-一次面接 { background: rgba(247,201,72,0.15); color: var(--yellow); }
+  .status-二次面接 { background: rgba(247,201,72,0.2); color: var(--yellow); }
+  .status-最終面接 { background: rgba(247,95,95,0.15); color: var(--red); }
+  .status-内定 { background: rgba(62,207,142,0.15); color: var(--green); }
+  .status-お見送り { background: rgba(74,80,104,0.2); color: var(--text3); }
+
+  .company-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .deadline {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .deadline.urgent { color: var(--red); }
+  .deadline.soon { color: var(--yellow); }
+
+  .company-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .status-select {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    padding: 5px 8px;
+    font-size: 12px;
+    font-family: 'Noto Sans JP', sans-serif;
+    cursor: pointer;
+  }
+
+  /* ====== MODAL ====== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.open {
+    display: flex;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 24px 20px;
+    width: 100%;
+    max-width: 700px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp 0.25s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* ====== FORM ====== */
+  .form-group { margin-bottom: 14px; }
+
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: 'Noto Sans JP', sans-serif;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .form-textarea { min-height: 80px; resize: vertical; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* ====== ES CARDS ====== */
+  .es-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 10px;
+    animation: slideIn 0.25s ease;
+  }
+
+  .es-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+
+  .es-question {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+    margin-right: 8px;
+  }
+
+  .es-company {
+    font-size: 11px;
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 8px;
+  }
+
+  .es-answer {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.7;
+    white-space: pre-wrap;
+    border-left: 2px solid var(--border);
+    padding-left: 12px;
+  }
+
+  .char-count {
+    font-size: 11px;
+    color: var(--text3);
+    text-align: right;
+    margin-top: 4px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ====== EMPTY STATE ====== */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text2);
+  }
+
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-text { font-size: 14px; line-height: 1.6; }
+
+  /* ====== DEADLINE LIST ====== */
+  .deadline-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+  }
+
+  .deadline-company { font-weight: 600; font-size: 14px; }
+  .deadline-type { font-size: 12px; color: var(--text2); }
+  .deadline-date {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .deadline-date.urgent { background: rgba(247,95,95,0.15); color: var(--red); }
+  .deadline-date.soon { background: rgba(247,201,72,0.15); color: var(--yellow); }
+  .deadline-date.normal { background: var(--surface2); color: var(--text2); }
+
+  /* ====== FILTER BAR ====== */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+
+  .filter-chip {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text2);
+    white-space: nowrap;
+    transition: all 0.15s;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+
+  .filter-chip.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* ====== RESPONSIVE ====== */
+  @media (max-width: 480px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .form-row { grid-template-columns: 1fr; }
+    .stat-value { font-size: 22px; }
+  }
+
+  /* ====== PROGRESS BAR ====== */
+  .progress-wrap {
+    background: var(--surface2);
+    border-radius: 4px;
+    height: 4px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.5s ease;
+  }
+
+  .close-btn {
+    background: none;
+    border: none;
+    color: var(--text2);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 0 4px;
+    line-height: 1;
+  }
+  .close-btn:hover { color: var(--text); }
+
+  /* ====== RESEARCH CARDS ====== */
+  .research-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    animation: slideIn 0.25s ease;
+    transition: border-color 0.2s;
+  }
+  .research-card:hover { border-color: var(--accent); }
+
+  .research-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+
+  .research-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .research-industry {
+    font-size: 11px;
+    color: var(--text2);
+    margin-top: 2px;
+  }
+
+  .research-rating {
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .research-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .research-item {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+  }
+
+  .research-item-label {
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 3px;
+  }
+
+  .research-item-value {
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .research-section {
+    margin-bottom: 10px;
+  }
+
+  .research-section-label {
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 4px;
+  }
+
+  .research-section-text {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.7;
+    border-left: 2px solid var(--border);
+    padding-left: 10px;
+  }
+
+  .research-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .research-collapse {
+    font-size: 12px;
+    color: var(--text2);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    padding: 4px 8px;
+  }
+  .research-collapse:hover { color: var(--accent); }
+
+  /* ====== INTERVIEW CARDS ====== */
+  .interview-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 10px;
+    animation: slideIn 0.25s ease;
+    transition: border-color 0.2s;
+  }
+  .interview-card:hover { border-color: var(--accent); }
+
+  .interview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .interview-question {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    flex: 1;
+    line-height: 1.5;
+  }
+
+  .interview-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .category-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-family: 'Space Mono', monospace;
+  }
+  .cat-ガクチカ { background: rgba(79,142,247,0.15); color: var(--accent); }
+  .cat-志望動機 { background: rgba(124,92,252,0.15); color: var(--accent2); }
+  .cat-自己PR { background: rgba(62,207,142,0.15); color: var(--green); }
+  .cat-逆質問 { background: rgba(247,201,72,0.15); color: var(--yellow); }
+  .cat-その他 { background: rgba(74,80,104,0.2); color: var(--text2); }
+
+  .level-badge {
+    font-size: 11px;
+    color: var(--text2);
+  }
+
+  .interview-company {
+    font-size: 11px;
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .interview-answer {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.8;
+    white-space: pre-wrap;
+    border-left: 2px solid var(--border);
+    padding-left: 12px;
+    margin-bottom: 8px;
+  }
+
+  .interview-point {
+    font-size: 12px;
+    color: var(--yellow);
+    background: rgba(247,201,72,0.06);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    margin-top: 6px;
+  }
+
+  .interview-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+  }
+
+  /* ====== NOTE ====== */
+  .note-card {
+    background: rgba(79,142,247,0.06);
+    border: 1px solid rgba(79,142,247,0.2);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">SHUKATSU<span>.app</span></div>
+  <div class="header-actions">
+    <button class="btn btn-primary" onclick="openModal('company')">＋ 企業追加</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('dashboard')">📊 ダッシュボード</button>
+  <button class="tab" onclick="switchTab('companies')">🏢 企業管理</button>
+  <button class="tab" onclick="switchTab('es')">📝 ES管理</button>
+  <button class="tab" onclick="switchTab('deadlines')">⏰ 締め切り</button>
+  <button class="tab" onclick="switchTab('research')">🔍 企業研究</button>
+  <button class="tab" onclick="switchTab('interview')">🎤 面接対策</button>
+</div>
+
+<main>
+
+  <!-- ====== DASHBOARD ====== -->
+  <div id="tab-dashboard" class="section active">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">応募企業</div>
+        <div class="stat-value accent" id="stat-total">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">選考中</div>
+        <div class="stat-value yellow" id="stat-active">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">内定</div>
+        <div class="stat-value green" id="stat-offer">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">ES数</div>
+        <div class="stat-value" id="stat-es">0</div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <div class="section-title">直近の締め切り</div>
+    </div>
+    <div id="dashboard-deadlines"></div>
+
+    <div class="section-header" style="margin-top:24px">
+      <div class="section-title">選考フェーズ分布</div>
+    </div>
+    <div id="phase-chart"></div>
+  </div>
+
+  <!-- ====== COMPANIES ====== -->
+  <div id="tab-companies" class="section">
+    <div class="filter-bar" id="status-filter">
+      <button class="filter-chip active" onclick="filterCompanies('all', this)">すべて</button>
+      <button class="filter-chip" onclick="filterCompanies('書類', this)">書類</button>
+      <button class="filter-chip" onclick="filterCompanies('ES', this)">ES</button>
+      <button class="filter-chip" onclick="filterCompanies('一次面接', this)">一次面接</button>
+      <button class="filter-chip" onclick="filterCompanies('二次面接', this)">二次面接</button>
+      <button class="filter-chip" onclick="filterCompanies('最終面接', this)">最終</button>
+      <button class="filter-chip" onclick="filterCompanies('内定', this)">内定</button>
+      <button class="filter-chip" onclick="filterCompanies('お見送り', this)">お見送り</button>
+    </div>
+    <div class="company-list" id="company-list"></div>
+  </div>
+
+  <!-- ====== ES ====== -->
+  <div id="tab-es" class="section">
+    <div class="section-header">
+      <div class="section-title">ES一覧</div>
+      <button class="btn btn-primary" onclick="openModal('es')">＋ ES追加</button>
+    </div>
+    <div id="es-list"></div>
+  </div>
+
+  <!-- ====== RESEARCH ====== -->
+  <div id="tab-research" class="section">
+    <div class="section-header">
+      <div class="section-title">企業研究メモ</div>
+      <button class="btn btn-primary" onclick="openModal('research')">＋ 追加</button>
+    </div>
+    <div id="research-list"></div>
+  </div>
+
+  <!-- ====== DEADLINES ====== -->
+  <div id="tab-deadlines" class="section">
+    <div class="note-card">⏰ 3日以内 <span style="color:var(--red)">赤</span>、7日以内 <span style="color:var(--yellow)">黄</span>で表示されます</div>
+    <div id="deadline-list"></div>
+  </div>
+
+  <!-- ====== INTERVIEW ====== -->
+  <div id="tab-interview" class="section">
+    <div class="section-header">
+      <div class="section-title">面接対策</div>
+      <button class="btn btn-primary" onclick="openModal('interview')">＋ 追加</button>
+    </div>
+    <div class="filter-bar" id="interview-filter">
+      <button class="filter-chip active" onclick="filterInterview('all', this)">すべて</button>
+      <button class="filter-chip" onclick="filterInterview('ガクチカ', this)">ガクチカ</button>
+      <button class="filter-chip" onclick="filterInterview('志望動機', this)">志望動機</button>
+      <button class="filter-chip" onclick="filterInterview('自己PR', this)">自己PR</button>
+      <button class="filter-chip" onclick="filterInterview('逆質問', this)">逆質問</button>
+      <button class="filter-chip" onclick="filterInterview('その他', this)">その他</button>
+    </div>
+    <div id="interview-list"></div>
+  </div>
+
+</main>
+
+<!-- ====== MODAL: INTERVIEW ====== -->
+<div class="modal-overlay" id="modal-interview">
+  <div class="modal">
+    <div class="modal-title">
+      面接Q&Aを追加
+      <button class="close-btn" onclick="closeModal('interview')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">企業名（任意）</label>
+      <input class="form-input" id="i-company" placeholder="特定企業用の場合は入力 / 汎用ならブランクでOK" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">カテゴリ *</label>
+      <select class="form-select" id="i-category">
+        <option>ガクチカ</option>
+        <option>志望動機</option>
+        <option>自己PR</option>
+        <option>逆質問</option>
+        <option>その他</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">質問 *</label>
+      <input class="form-input" id="i-question" placeholder="例：学生時代に最も力を入れたことは？" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">回答（STAR法推奨）</label>
+      <textarea class="form-textarea" id="i-answer" style="min-height:140px" placeholder="S(状況)→T(課題)→A(行動)→R(結果) の流れで書くと面接で刺さりやすい"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">ポイント・注意点</label>
+      <input class="form-input" id="i-point" placeholder="例：数字を出す、笑顔で話す、結論から言う" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">完成度</label>
+      <select class="form-select" id="i-level">
+        <option>🔴 まだ下書き</option>
+        <option>🟡 練習中</option>
+        <option>🟢 本番OK</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="addInterview()">追加する</button>
+  </div>
+</div>
+
+<!-- ====== MODAL: RESEARCH ====== -->
+<div class="modal-overlay" id="modal-research">
+  <div class="modal">
+    <div class="modal-title">
+      企業研究メモを追加
+      <button class="close-btn" onclick="closeModal('research')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">企業名 *</label>
+      <input class="form-input" id="r-name" placeholder="例：株式会社〇〇" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">業界</label>
+        <input class="form-input" id="r-industry" placeholder="例：IT・Web" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">売上 / 従業員数</label>
+        <input class="form-input" id="r-scale" placeholder="例：1000億 / 5000人" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">初任給</label>
+        <input class="form-input" id="r-salary" placeholder="例：25万円" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">平均年収</label>
+        <input class="form-input" id="r-avg-salary" placeholder="例：600万円" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">事業内容・強み</label>
+      <textarea class="form-textarea" id="r-business" placeholder="主力事業、競合優位性、最近のニュースなど…"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">就活軸との合致点</label>
+      <textarea class="form-textarea" id="r-axis" placeholder="自分の就活軸と照らし合わせて、この会社に惹かれる理由…"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">懸念点・気になること</label>
+      <textarea class="form-textarea" id="r-concern" placeholder="離職率、残業、転勤の有無など気になること…"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">OB/OG・説明会メモ</label>
+      <textarea class="form-textarea" id="r-ob" placeholder="OB訪問で聞いた話、説明会の印象など…"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">総合評価</label>
+      <select class="form-select" id="r-rating">
+        <option value="5">⭐⭐⭐⭐⭐ 絶対行きたい</option>
+        <option value="4">⭐⭐⭐⭐ かなり興味あり</option>
+        <option value="3">⭐⭐⭐ 普通に興味あり</option>
+        <option value="2">⭐⭐ 少し興味あり</option>
+        <option value="1">⭐ 保険で受ける</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="addResearch()">追加する</button>
+  </div>
+</div>
+
+<!-- ====== MODAL: COMPANY ====== -->
+<div class="modal-overlay" id="modal-company">
+  <div class="modal">
+    <div class="modal-title">
+      企業を追加
+      <button class="close-btn" onclick="closeModal('company')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">企業名 *</label>
+      <input class="form-input" id="c-name" placeholder="例：株式会社〇〇" />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">業界</label>
+        <input class="form-input" id="c-industry" placeholder="例：IT・Web" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">選考フェーズ</label>
+        <select class="form-select" id="c-status">
+          <option>書類</option>
+          <option>ES</option>
+          <option>一次面接</option>
+          <option>二次面接</option>
+          <option>最終面接</option>
+          <option>内定</option>
+          <option>お見送り</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">締め切り日</label>
+        <input class="form-input" id="c-deadline" type="date" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">志望度</label>
+        <select class="form-select" id="c-priority">
+          <option value="3">⭐⭐⭐ 第一志望</option>
+          <option value="2">⭐⭐ 第二志望</option>
+          <option value="1">⭐ 興味あり</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">メモ</label>
+      <textarea class="form-textarea" id="c-memo" placeholder="OB訪問の感想、気になった点など…"></textarea>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="addCompany()">追加する</button>
+  </div>
+</div>
+
+<!-- ====== MODAL: ES ====== -->
+<div class="modal-overlay" id="modal-es">
+  <div class="modal">
+    <div class="modal-title">
+      ESを追加
+      <button class="close-btn" onclick="closeModal('es')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">企業名 *</label>
+      <input class="form-input" id="e-company" placeholder="例：株式会社〇〇" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">設問 *</label>
+      <input class="form-input" id="e-question" placeholder="例：学生時代に力を入れたことを教えてください" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">文字数制限</label>
+      <input class="form-input" id="e-limit" type="number" placeholder="例：400" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">回答</label>
+      <textarea class="form-textarea" id="e-answer" placeholder="回答を入力…" style="min-height:120px" oninput="updateCharCount()"></textarea>
+      <div class="char-count" id="char-count">0文字</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">ステータス</label>
+      <select class="form-select" id="e-status">
+        <option>下書き</option>
+        <option>レビュー中</option>
+        <option>完成</option>
+        <option>提出済み</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="addES()">追加する</button>
+  </div>
+</div>
+
+<script>
+// ====== DATA ======
+let companies = JSON.parse(localStorage.getItem('shukatsu-companies') || '[]');
+let esList = JSON.parse(localStorage.getItem('shukatsu-es') || '[]');
+let researchList = JSON.parse(localStorage.getItem('shukatsu-research') || '[]');
+let interviewList = JSON.parse(localStorage.getItem('shukatsu-interview') || '[]');
+
+function save() {
+  localStorage.setItem('shukatsu-companies', JSON.stringify(companies));
+  localStorage.setItem('shukatsu-es', JSON.stringify(esList));
+  localStorage.setItem('shukatsu-research', JSON.stringify(researchList));
+  localStorage.setItem('shukatsu-interview', JSON.stringify(interviewList));
+}
+
+// ====== TABS ======
+function switchTab(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+  renderAll();
+}
+
+// ====== MODAL ======
+function openModal(type) {
+  document.getElementById('modal-' + type).classList.add('open');
+}
+function closeModal(type) {
+  document.getElementById('modal-' + type).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+});
+
+// ====== DEADLINE UTILS ======
+function daysUntil(dateStr) {
+  if (!dateStr) return null;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const d = new Date(dateStr);
+  return Math.round((d - today) / 86400000);
+}
+
+function deadlineClass(days) {
+  if (days === null) return '';
+  if (days <= 3) return 'urgent';
+  if (days <= 7) return 'soon';
+  return 'normal';
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  return `${d.getMonth()+1}/${d.getDate()}`;
+}
+
+// ====== INTERVIEW: ADD / DELETE / FILTER / RENDER ======
+let currentInterviewFilter = 'all';
+
+function addInterview() {
+  const question = document.getElementById('i-question').value.trim();
+  if (!question) { alert('質問を入力してください'); return; }
+  interviewList.push({
+    id: Date.now(),
+    company: document.getElementById('i-company').value.trim(),
+    category: document.getElementById('i-category').value,
+    question,
+    answer: document.getElementById('i-answer').value,
+    point: document.getElementById('i-point').value,
+    level: document.getElementById('i-level').value,
+    collapsed: false,
+  });
+  save();
+  closeModal('interview');
+  ['i-company','i-question','i-answer','i-point'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('i-category').selectedIndex = 0;
+  document.getElementById('i-level').selectedIndex = 0;
+  renderAll();
+}
+
+function deleteInterview(id) {
+  if (!confirm('この面接Q&Aを削除しますか？')) return;
+  interviewList = interviewList.filter(i => i.id !== id);
+  save(); renderAll();
+}
+
+function toggleInterview(id) {
+  const item = interviewList.find(i => i.id === id);
+  if (item) { item.collapsed = !item.collapsed; renderInterview(); }
+}
+
+function filterInterview(cat, btn) {
+  currentInterviewFilter = cat;
+  document.querySelectorAll('#interview-filter .filter-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderInterview();
+}
+
+function renderInterview() {
+  const list = document.getElementById('interview-list');
+  const filtered = currentInterviewFilter === 'all'
+    ? interviewList
+    : interviewList.filter(i => i.category === currentInterviewFilter);
+
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">🎤</div><div class="empty-text">面接Q&Aがまだありません<br>「＋ 追加」から想定問答を作ろう</div></div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(i => `
+    <div class="interview-card">
+      <div class="interview-header">
+        <div class="interview-question">${i.question}</div>
+      </div>
+      <div class="interview-meta">
+        <span class="category-badge cat-${i.category}">${i.category}</span>
+        <span class="level-badge">${i.level}</span>
+        ${i.company ? `<span class="interview-company">${i.company}</span>` : ''}
+      </div>
+      ${!i.collapsed && i.answer ? `<div class="interview-answer">${i.answer.replace(/\n/g,'<br>')}</div>` : ''}
+      ${!i.collapsed && i.point ? `<div class="interview-point">💡 ${i.point}</div>` : ''}
+      <div class="interview-actions">
+        <button class="research-collapse" onclick="toggleInterview(${i.id})">${i.collapsed ? '▼ 回答を見る' : '▲ 折りたたむ'}</button>
+        <button class="btn btn-danger" onclick="deleteInterview(${i.id})">削除</button>
+      </div>
+    </div>`).join('');
+}
+
+// ====== ADD RESEARCH ======
+function addResearch() {
+  const name = document.getElementById('r-name').value.trim();
+  if (!name) { alert('企業名を入力してください'); return; }
+  researchList.push({
+    id: Date.now(),
+    name,
+    industry: document.getElementById('r-industry').value,
+    scale: document.getElementById('r-scale').value,
+    salary: document.getElementById('r-salary').value,
+    avgSalary: document.getElementById('r-avg-salary').value,
+    business: document.getElementById('r-business').value,
+    axis: document.getElementById('r-axis').value,
+    concern: document.getElementById('r-concern').value,
+    ob: document.getElementById('r-ob').value,
+    rating: parseInt(document.getElementById('r-rating').value),
+    collapsed: false,
+  });
+  save();
+  closeModal('research');
+  ['r-name','r-industry','r-scale','r-salary','r-avg-salary','r-business','r-axis','r-concern','r-ob'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('r-rating').selectedIndex = 0;
+  renderAll();
+}
+
+// ====== DELETE RESEARCH ======
+function deleteResearch(id) {
+  if (!confirm('この企業研究メモを削除しますか？')) return;
+  researchList = researchList.filter(r => r.id !== id);
+  save(); renderAll();
+}
+
+// ====== TOGGLE RESEARCH ======
+function toggleResearch(id) {
+  const r = researchList.find(r => r.id === id);
+  if (r) { r.collapsed = !r.collapsed; renderResearch(); }
+}
+
+// ====== RENDER RESEARCH ======
+function renderResearch() {
+  const list = document.getElementById('research-list');
+  if (!researchList.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">企業研究メモがまだありません<br>「＋ 追加」から企業を研究しよう</div></div>`;
+    return;
+  }
+  const sorted = [...researchList].sort((a,b) => b.rating - a.rating);
+  list.innerHTML = sorted.map(r => {
+    const stars = '⭐'.repeat(r.rating);
+    const sections = [
+      { label: '事業内容・強み', value: r.business, color: 'var(--accent)' },
+      { label: '就活軸との合致点', value: r.axis, color: 'var(--green)' },
+      { label: '懸念点', value: r.concern, color: 'var(--red)' },
+      { label: 'OB/OG・説明会メモ', value: r.ob, color: 'var(--yellow)' },
+    ].filter(s => s.value);
+
+    return `
+      <div class="research-card">
+        <div class="research-header">
+          <div>
+            <div class="research-name">${r.name}</div>
+            <div class="research-industry">${r.industry || '業界未設定'}</div>
+          </div>
+          <div class="research-rating">${stars}</div>
+        </div>
+
+        ${(r.salary || r.avgSalary || r.scale) ? `
+        <div class="research-grid">
+          ${r.scale ? `<div class="research-item"><div class="research-item-label">規模</div><div class="research-item-value">${r.scale}</div></div>` : ''}
+          ${r.salary ? `<div class="research-item"><div class="research-item-label">初任給</div><div class="research-item-value">${r.salary}</div></div>` : ''}
+          ${r.avgSalary ? `<div class="research-item"><div class="research-item-label">平均年収</div><div class="research-item-value">${r.avgSalary}</div></div>` : ''}
+        </div>` : ''}
+
+        ${!r.collapsed ? sections.map(s => `
+          <div class="research-section">
+            <div class="research-section-label" style="color:${s.color}">${s.label}</div>
+            <div class="research-section-text">${s.value.replace(/\n/g, '<br>')}</div>
+          </div>`).join('') : ''}
+
+        <div class="research-actions">
+          ${sections.length ? `<button class="research-collapse" onclick="toggleResearch(${r.id})">${r.collapsed ? '▼ 詳細を見る' : '▲ 折りたたむ'}</button>` : ''}
+          <button class="btn btn-danger" onclick="deleteResearch(${r.id})">削除</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ====== ADD RESEARCH END ======
+
+// ====== ADD COMPANY ======
+function addCompany() {
+  const name = document.getElementById('c-name').value.trim();
+  if (!name) { alert('企業名を入力してください'); return; }
+  companies.push({
+    id: Date.now(),
+    name,
+    industry: document.getElementById('c-industry').value,
+    status: document.getElementById('c-status').value,
+    deadline: document.getElementById('c-deadline').value,
+    priority: parseInt(document.getElementById('c-priority').value),
+    memo: document.getElementById('c-memo').value,
+  });
+  save();
+  closeModal('company');
+  ['c-name','c-industry','c-memo','c-deadline'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('c-status').selectedIndex = 0;
+  renderAll();
+}
+
+// ====== UPDATE STATUS ======
+function updateStatus(id, status) {
+  const c = companies.find(c => c.id === id);
+  if (c) { c.status = status; save(); renderAll(); }
+}
+
+// ====== DELETE COMPANY ======
+function deleteCompany(id) {
+  if (!confirm('この企業を削除しますか？')) return;
+  companies = companies.filter(c => c.id !== id);
+  save(); renderAll();
+}
+
+// ====== ADD ES ======
+function addES() {
+  const company = document.getElementById('e-company').value.trim();
+  const question = document.getElementById('e-question').value.trim();
+  if (!company || !question) { alert('企業名と設問を入力してください'); return; }
+  esList.push({
+    id: Date.now(),
+    company,
+    question,
+    limit: parseInt(document.getElementById('e-limit').value) || 0,
+    answer: document.getElementById('e-answer').value,
+    status: document.getElementById('e-status').value,
+  });
+  save();
+  closeModal('es');
+  ['e-company','e-question','e-limit','e-answer'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('char-count').textContent = '0文字';
+  renderAll();
+}
+
+// ====== DELETE ES ======
+function deleteES(id) {
+  if (!confirm('このESを削除しますか？')) return;
+  esList = esList.filter(e => e.id !== id);
+  save(); renderAll();
+}
+
+// ====== CHAR COUNT ======
+function updateCharCount() {
+  const len = document.getElementById('e-answer').value.length;
+  const limit = parseInt(document.getElementById('e-limit').value) || 0;
+  const el = document.getElementById('char-count');
+  el.textContent = limit ? `${len} / ${limit}文字` : `${len}文字`;
+  el.style.color = limit && len > limit ? 'var(--red)' : 'var(--text3)';
+}
+
+// ====== FILTER ======
+let currentFilter = 'all';
+function filterCompanies(status, btn) {
+  currentFilter = status;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderCompanies();
+}
+
+// ====== RENDER ======
+let priorityStar = p => '⭐'.repeat(p);
+
+function renderCompanies() {
+  const list = document.getElementById('company-list');
+  const filtered = currentFilter === 'all' ? companies : companies.filter(c => c.status === currentFilter);
+  const sorted = [...filtered].sort((a,b) => b.priority - a.priority);
+
+  if (!sorted.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">🏢</div><div class="empty-text">企業がまだありません<br>右上の「＋ 企業追加」から追加しよう</div></div>`;
+    return;
+  }
+
+  list.innerHTML = sorted.map(c => {
+    const days = daysUntil(c.deadline);
+    const dc = deadlineClass(days);
+    const deadlineStr = c.deadline ? `<span class="deadline ${dc}">📅 ${formatDate(c.deadline)}${days !== null ? ` (${days >= 0 ? days+'日後' : '期限切れ'})` : ''}</span>` : '';
+    return `
+      <div class="company-card">
+        <div class="company-top">
+          <div>
+            <div class="company-name">${c.name}</div>
+            <div class="company-industry">${c.industry || '業界未設定'} · ${priorityStar(c.priority)}</div>
+          </div>
+          <span class="status-badge status-${c.status}">${c.status}</span>
+        </div>
+        <div class="company-meta">
+          ${deadlineStr}
+          ${c.memo ? `<span style="color:var(--text3);font-size:11px">📋 メモあり</span>` : ''}
+        </div>
+        ${c.memo ? `<div style="font-size:12px;color:var(--text2);margin-top:8px;padding:8px;background:var(--surface2);border-radius:6px;line-height:1.5">${c.memo}</div>` : ''}
+        <div class="company-actions">
+          <select class="status-select" onchange="updateStatus(${c.id}, this.value)">
+            ${['書類','ES','一次面接','二次面接','最終面接','内定','お見送り'].map(s => `<option ${s===c.status?'selected':''}>${s}</option>`).join('')}
+          </select>
+          <button class="btn btn-danger" onclick="deleteCompany(${c.id})">削除</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderES() {
+  const list = document.getElementById('es-list');
+  if (!esList.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">ESがまだありません<br>「＋ ES追加」から追加しよう</div></div>`;
+    return;
+  }
+  const statusColor = { '下書き':'var(--text2)', 'レビュー中':'var(--yellow)', '完成':'var(--accent)', '提出済み':'var(--green)' };
+  list.innerHTML = esList.map(e => `
+    <div class="es-card">
+      <div class="es-card-header">
+        <div class="es-question">${e.question}</div>
+        <button class="btn btn-danger" onclick="deleteES(${e.id})">削除</button>
+      </div>
+      <div class="es-company">${e.company}</div>
+      ${e.answer ? `<div class="es-answer">${e.answer}</div>` : '<div style="font-size:12px;color:var(--text3)">回答未入力</div>'}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+        <span style="font-size:11px;color:${statusColor[e.status]};font-family:Space Mono,monospace">${e.status}</span>
+        <span style="font-size:11px;color:var(--text3);font-family:Space Mono,monospace">${e.answer ? e.answer.length : 0}${e.limit ? '/'+e.limit : ''}文字</span>
+      </div>
+      ${e.limit && e.answer ? `<div class="progress-wrap"><div class="progress-bar" style="width:${Math.min(100,(e.answer.length/e.limit)*100)}%"></div></div>` : ''}
+    </div>`).join('');
+}
+
+function renderDeadlines() {
+  const list = document.getElementById('deadline-list');
+  const withDeadline = companies
+    .filter(c => c.deadline && c.status !== 'お見送り' && c.status !== '内定')
+    .map(c => ({ ...c, days: daysUntil(c.deadline) }))
+    .sort((a,b) => a.days - b.days);
+
+  if (!withDeadline.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">⏰</div><div class="empty-text">締め切りのある企業がありません</div></div>`;
+    return;
+  }
+
+  list.innerHTML = withDeadline.map(c => {
+    const dc = deadlineClass(c.days);
+    return `
+      <div class="deadline-item">
+        <div>
+          <div class="deadline-company">${c.name}</div>
+          <div class="deadline-type">${c.status}</div>
+        </div>
+        <div class="deadline-date ${dc}">${formatDate(c.deadline)} (${c.days >= 0 ? c.days+'日後' : '期限切れ'})</div>
+      </div>`;
+  }).join('');
+}
+
+function renderDashboard() {
+  const active = companies.filter(c => !['内定','お見送り'].includes(c.status));
+  document.getElementById('stat-total').textContent = companies.length;
+  document.getElementById('stat-active').textContent = active.length;
+  document.getElementById('stat-offer').textContent = companies.filter(c => c.status === '内定').length;
+  document.getElementById('stat-es').textContent = esList.length;
+
+  // 直近締め切り
+  const upcoming = companies
+    .filter(c => c.deadline && c.status !== 'お見送り')
+    .map(c => ({ ...c, days: daysUntil(c.deadline) }))
+    .sort((a,b) => a.days - b.days)
+    .slice(0, 3);
+
+  const ddEl = document.getElementById('dashboard-deadlines');
+  if (!upcoming.length) {
+    ddEl.innerHTML = `<div style="color:var(--text2);font-size:13px;padding:12px 0">締め切りのある企業がありません</div>`;
+  } else {
+    ddEl.innerHTML = upcoming.map(c => {
+      const dc = deadlineClass(c.days);
+      return `<div class="deadline-item"><div><div class="deadline-company">${c.name}</div><div class="deadline-type">${c.status}</div></div><div class="deadline-date ${dc}">${formatDate(c.deadline)} (${c.days >= 0 ? c.days+'日後' : '期限切れ'})</div></div>`;
+    }).join('');
+  }
+
+  // Phase chart
+  const phases = ['書類','ES','一次面接','二次面接','最終面接','内定','お見送り'];
+  const counts = phases.map(p => ({ phase: p, count: companies.filter(c => c.status === p).length }));
+  const max = Math.max(...counts.map(c => c.count), 1);
+  const phaseEl = document.getElementById('phase-chart');
+  phaseEl.innerHTML = counts.filter(c => c.count > 0).map(c => `
+    <div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+        <span style="color:var(--text2)">${c.phase}</span>
+        <span style="font-family:Space Mono,monospace;color:var(--text)">${c.count}</span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${(c.count/max)*100}%"></div></div>
+    </div>`).join('') || `<div style="color:var(--text2);font-size:13px;padding:12px 0">企業を追加するとグラフが表示されます</div>`;
+}
+
+function renderAll() {
+  renderDashboard();
+  renderCompanies();
+  renderES();
+  renderDeadlines();
+  renderResearch();
+  renderInterview();
+}
+
+renderAll();
+</script>
+</body>
+</html>
